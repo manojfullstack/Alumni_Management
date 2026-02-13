@@ -75,7 +75,9 @@ DATABASES = {
         'PASSWORD': 'root', 
         'HOST': 'localhost',
         'PORT': '5432',
+        }
     }
+
 
 ## Admin login Details
     Username: manoj

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
+    <div class="card shadow-lg" style="width: 500px;">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0 fw-bold">Promote to Alumni</h5>
+        </div>
+        <div class="card-body p-4">
+            <h4 class="card-title text-center mb-2">{{ student.student_name }}</h4>
+            <p class="text-muted text-center mb-4">
+                Are you sure you want to move this student to the Alumni database?
+            </p>
+
+            <form id="moveForm" method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="fw-bold form-label">Exit Reason / Status</label>
+                    <input type="text" name="leaving_reason" class="form-control" 
+                           placeholder="e.g. Discontinued, Completed Studies, Transfer" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold form-label">Last Class Attended</label>
+                    <input type="text" name="completed_class" class="form-control" 
+                           placeholder="e.g. 9th Standard, 12th Grade" required>
+                </div><br>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning fw-bold">Confirm Promotion</button><br><br>
+                    <a href="{% url 'admin_student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handle form submission via standard POST or AJAX
+    // Since the view handles the redirect, we can use a standard form submit 
+    // OR keep the AJAX approach if you prefer the popup alert.
+    // Below is the updated logic to match the previous AJAX style but with text inputs.
+
+    document.getElementById('moveForm').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Prevent default reload to use fetch
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Processing...";
+
+        const formData = new FormData(this);
+
+        try {
+            const response = await fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+
+            // Handle potential HTML response (if redirect happens immediately) or JSON
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                const result = await response.json();
+                if(result.status === 'success') {
+                    alert(result.message);
+                    window.location.href = "{% url 'admin_student_list' %}";
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Confirm Promotion";
+                }
+            } else {
+                // If server redirects directly (non-JSON response), follow it
+                if (response.ok) {
+                    window.location.href = "{% url 'admin_student_list' %}";
+                } else {
+                    alert("An error occurred. Please try again.");
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Network error. Please try again.");
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Confirm Promotion";
+        }
+    });
+</script>
+{% endblock %}

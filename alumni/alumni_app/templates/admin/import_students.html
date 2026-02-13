@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Bulk Import Students</h4>
+        </div>
+        <div class="card-body p-4">
+            
+            <div class="alert alert-info small">
+                <strong>Instructions:</strong><br>
+                1. Upload a CSV file.<br>
+                2. Columns must be in this order: <br>
+                Name, Email, Mobile, RollNo, Aadhar, OrgName, YearName, ClassName, SectionName
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-4">
+                    {{ form.csv_file.label_tag }}
+                    {{ form.csv_file }}
+                </div><br><br>
+                <div class="d-flex flex-column gap-2 mt-4">
+                    <button type="submit" class="btn">Upload & Import</button><br><br>
+                    <a href="{% url 'admin_student_list' %}" class="btn" style="background-color: #6c757d;">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

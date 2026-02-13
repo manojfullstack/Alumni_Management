@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+    <h1>Student Registration</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                
+                {% if field.errors %}
+                    <div style="color: red; font-size: 0.9em; margin-top: 5px;">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn">Register</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const orgSelect = document.getElementById('id_organization');
+        const yearSelect = document.getElementById('id_academic_year');
+        const classSelect = document.getElementById('id_academic_class');
+        const sectionSelect = document.getElementById('id_section');
+
+        // Helper function to fetch options
+        function loadOptions(paramName, paramValue, targetSelect) {
+            targetSelect.innerHTML = '<option value="">Loading...</option>';
+            fetch(`/get-options/?${paramName}=${paramValue}`)
+                .then(response => response.text())
+                .then(html => {
+                    targetSelect.innerHTML = html;
+                });
+        }
+
+        // 1. When Organization changes, load Years
+        if(orgSelect) {
+            orgSelect.addEventListener('change', function() {
+                loadOptions('organization', this.value, yearSelect);
+                // Reset children
+                classSelect.innerHTML = '';
+                sectionSelect.innerHTML = '';
+            });
+        }
+
+        // 2. When Year changes, load Classes
+        if(yearSelect) {
+            yearSelect.addEventListener('change', function() {
+                loadOptions('academic_year', this.value, classSelect);
+                sectionSelect.innerHTML = '';
+            });
+        }
+
+        // 3. When Class changes, load Sections
+        if(classSelect) {
+            classSelect.addEventListener('change', function() {
+                loadOptions('academic_class', this.value, sectionSelect);
+            });
+        }
+    });
+</script>
+
+{% endblock %}

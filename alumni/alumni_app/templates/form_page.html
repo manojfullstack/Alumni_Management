@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Alumni Registration</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Full Name</label>
+            {{ form.student_name }}
+        </div>
+        <div class="form-group">
+            <label>Email ID</label>
+            {{ form.email_id }}
+        </div>
+        <div class="form-group">
+            <label>Mobile Number</label>
+            {{ form.mobile_number }}
+        </div>
+        <div class="form-group">
+            <label>Aadhar Number</label>
+            {{ form.aadhar_number }}
+        </div>
+
+        <h4 style="margin-top: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;"><u>Academic Details</u></h4>
+        <div class="form-group">
+            <label>Organization</label>
+            {{ form.organization }}
+        </div>
+        <div class="form-group">
+            <label>Academic Year</label>
+            {{ form.academic_year }}
+        </div>
+        <div class="form-group">
+            <label>Class</label>
+            {{ form.academic_class }}
+        </div>
+        <div class="form-group">
+            <label>Section</label>
+            {{ form.section }}
+        </div>
+
+        <h4 style="margin-top: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;"><u>Professional Details</u></h4>
+        
+        <div class="form-group">
+            <label>Passing Year</label>
+            {{ form.passing_year }}
+        </div>
+
+        <div class="form-group">
+            <label>Reason for Leaving / Discontinued (if applicable)</label>
+            {{ form.leaving_reason }}
+        </div>
+
+        <div class="form-group">
+            <label>Current Location</label>
+            {{ form.current_location }}
+        </div>
+
+        <div class="form-group">
+            <label>Current Status</label>
+            {{ form.status_dropdown }}
+            
+            <div style="margin-top: 10px;">
+                {{ form.current_status }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Comments (Optional)</label>
+            {{ form.comment }}
+        </div>
+
+        <button type="submit" class="btn">Submit Details</button>
+    </form>
+</div>
+
+<script>
+    // 1. Logic for "Other" Status
+    function toggleOtherField(selectElement) {
+        const otherInput = document.getElementById('id_current_status');
+        if (selectElement.value === 'Other') {
+            otherInput.style.display = 'block';
+            otherInput.required = true;
+            otherInput.value = ''; 
+        } else {
+            otherInput.style.display = 'none';
+            otherInput.required = false;
+            // Auto-fill the hidden input with the dropdown value
+            otherInput.value = selectElement.value;
+        }
+    }
+
+    // 2. Logic for Dependent Dropdowns (Org -> Year -> Class)
+    document.addEventListener("DOMContentLoaded", function() {
+        const orgSelect = document.getElementById('id_organization');
+        const yearSelect = document.getElementById('id_academic_year');
+        const classSelect = document.getElementById('id_academic_class');
+        const sectionSelect = document.getElementById('id_section');
+
+        function loadOptions(paramName, paramValue, targetSelect) {
+            targetSelect.innerHTML = '<option value="">Loading...</option>';
+            fetch(`/get-options/?${paramName}=${paramValue}`)
+                .then(response => response.text())
+                .then(html => {
+                    targetSelect.innerHTML = html;
+                });
+        }
+
+        if(orgSelect) {
+            orgSelect.addEventListener('change', function() {
+                loadOptions('organization', this.value, yearSelect);
+                classSelect.innerHTML = '';
+                sectionSelect.innerHTML = '';
+            });
+        }
+        if(yearSelect) {
+            yearSelect.addEventListener('change', function() {
+                loadOptions('academic_year', this.value, classSelect);
+                sectionSelect.innerHTML = '';
+            });
+        }
+        if(classSelect) {
+            classSelect.addEventListener('change', function() {
+                loadOptions('academic_class', this.value, sectionSelect);
+            });
+        }
+    });
+</script>
+{% endblock %}

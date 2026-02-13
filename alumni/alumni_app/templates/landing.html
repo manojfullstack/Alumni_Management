@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    background-color: #f4f4f9; 
+    z-index: 10;">
+
+    <div style="position: absolute; top: 20px; right: 30px;">
+        <a href="{% url 'custom_login' %}" class="btn" style="background-color: #333; color: white; width: auto; padding: 8px 20px; font-size: 14px; border-radius: 5px; text-decoration: none;">
+           Admin Login
+        </a>
+    </div>
+
+    <div style="
+        background: white; 
+        padding: 50px; 
+        border-radius: 12px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+        text-align: center; 
+        max-width: 500px; 
+        width: 90%;">
+        
+        <h1 style="margin-top: 0; color: #333; font-weight: 800;">Welcome</h1>
+        
+        <p style="color: #666; margin-bottom: 40px; font-size: 1.1rem; line-height: 1.6;">
+            Please select your role to proceed with registration.
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px; width: 100%;">
+            
+            <a href="{% url 'alumni_form' %}" class="btn" style="
+                background-color: #0d6efd; 
+                color: white; 
+                padding: 15px; 
+                border-radius: 8px; 
+                font-weight: bold; 
+                font-size: 1.1rem; 
+                text-decoration: none; 
+                display: block; 
+                transition: 0.3s;">
+                Alumni Registration
+            </a>
+
+            <a href="{% url 'student_registration' %}" class="btn" style="
+                background-color: white; 
+                color: #0d6efd; 
+                border: 2px solid #0d6efd; 
+                padding: 15px; 
+                border-radius: 8px; 
+                font-weight: bold; 
+                font-size: 1.1rem; 
+                text-decoration: none; 
+                display: block; 
+                transition: 0.3s;">
+                Student Registration
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

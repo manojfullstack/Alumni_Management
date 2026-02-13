@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin-top: 40px;">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{% if student %}Edit Student: {{ student.student_name }}{% else %}Add New Student{% endif %}</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" id="editStudentForm">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Full Name</label>
+                        {{ form.student_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Roll Number</label>
+                        {{ form.roll_number }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Email</label>
+                        {{ form.email_id }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Mobile</label>
+                        {{ form.mobile_number }}
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="fw-bold">Aadhar</label>
+                        {{ form.aadhar_number }}
+                    </div>
+
+                    <h5 class="mt-3 mb-3 text-muted border-bottom pb-2">Academic Details</h5>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Organization</label>
+                        {{ form.organization }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Academic Year</label>
+                        {{ form.academic_year }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Class</label>
+                        {{ form.academic_class }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Section</label>
+                        {{ form.section }}
+                    </div>
+                </div><br><br>
+
+                <div class="mt-4 d-grid gap-3">
+                    <button type="submit" class="btn btn-primary">Update Student</button><br><br>
+                    <a href="{% url 'admin_student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const orgSelect = document.getElementById('id_organization');
+        const yearSelect = document.getElementById('id_academic_year');
+        const classSelect = document.getElementById('id_academic_class');
+        const sectionSelect = document.getElementById('id_section');
+
+        // Helper to fetch options
+        function loadOptions(paramName, paramValue, targetSelect) {
+            targetSelect.innerHTML = '<option value="">Loading...</option>';
+            fetch(`/get-options/?${paramName}=${paramValue}`)
+                .then(response => response.text())
+                .then(html => {
+                    targetSelect.innerHTML = html;
+                });
+        }
+
+        // 1. Organization Change
+        if(orgSelect) {
+            orgSelect.addEventListener('change', function() {
+                loadOptions('organization', this.value, yearSelect);
+                classSelect.innerHTML = '<option value="">---------</option>';
+                sectionSelect.innerHTML = '<option value="">---------</option>';
+            });
+        }
+
+        // 2. Year Change
+        if(yearSelect) {
+            yearSelect.addEventListener('change', function() {
+                loadOptions('academic_year', this.value, classSelect);
+                sectionSelect.innerHTML = '<option value="">---------</option>';
+            });
+        }
+
+        // 3. Class Change
+        if(classSelect) {
+            classSelect.addEventListener('change', function() {
+                loadOptions('academic_class', this.value, sectionSelect);
+            });
+        }
+    });
+</script>
+{% endblock %}
